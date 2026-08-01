@@ -160,6 +160,8 @@ void HttpResponse::processRedirect()
 {
   const auto& req = httpRequest_->getRequest();
   const auto originalProtocol = req->getProtocol();
+  const auto originalHost = util::toLower(req->getHost());
+  const auto originalPort = req->getPort();
   if (!req->redirectUri(util::percentEncodeMini(getRedirectURI()))) {
     throw DL_RETRY_EX(fmt(
         "CUID#%" PRId64 " - Redirect to %s failed. It may not be a valid URI.",
@@ -169,6 +171,16 @@ void HttpResponse::processRedirect()
   if (originalProtocol == "https" && req->getProtocol() != "https") {
     throw DL_ABORT_EX2("HTTPS redirect downgrade rejected by DownKyi policy.",
                        error_code::HTTP_PROTOCOL_ERROR);
+  }
+
+  const auto originChanged =
+      originalProtocol != req->getProtocol() ||
+      originalHost != util::toLower(req->getHost()) ||
+      originalPort != req->getPort();
+  if (originChanged && httpRequest_->sensitiveHeaderUsed()) {
+    throw DL_ABORT_EX2(
+        "Cross-origin redirect with sensitive headers rejected by DownKyi policy.",
+        error_code::HTTP_PROTOCOL_ERROR);
   }
 
   A2_LOG_NOTICE(fmt(MSG_REDIRECT, cuid_,

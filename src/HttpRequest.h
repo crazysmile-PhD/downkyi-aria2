@@ -101,6 +101,8 @@ private:
   // Don't send Want-Digest header field
   bool noWantDigest_;
 
+  bool sensitiveHeaderUsed_;
+
   std::pair<std::string, std::string> getProxyAuthString() const;
 
 public:
@@ -199,6 +201,10 @@ public:
   // Returns true if authentication was used in the last
   // createRequest().
   bool authenticationUsed() const;
+
+  // Returns true when the last createRequest() emitted credentials or another
+  // header that must not cross an origin boundary.
+  bool sensitiveHeaderUsed() const { return sensitiveHeaderUsed_; }
 
   // Returns AuthConfig used in the last invocation of
   // createRequest().

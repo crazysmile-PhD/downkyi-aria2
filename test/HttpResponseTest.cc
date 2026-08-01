@@ -53,6 +53,8 @@ class HttpResponseTest : public CppUnit::TestFixture {
   CPPUNIT_TEST(testValidateResponse_withIfModifiedSince);
   CPPUNIT_TEST(testProcessRedirect);
   CPPUNIT_TEST(testProcessRedirectRejectsHttpsDowngrade);
+  CPPUNIT_TEST(testProcessRedirectRejectsSensitiveCrossOrigin);
+  CPPUNIT_TEST(testProcessRedirectAllowsSensitiveSameOrigin);
   CPPUNIT_TEST(testRetrieveCookie);
   CPPUNIT_TEST(testSupportsPersistentConnection);
   CPPUNIT_TEST(testGetMetalinKHttpEntries);
@@ -86,6 +88,8 @@ public:
   void testValidateResponse_withIfModifiedSince();
   void testProcessRedirect();
   void testProcessRedirectRejectsHttpsDowngrade();
+  void testProcessRedirectRejectsSensitiveCrossOrigin();
+  void testProcessRedirectAllowsSensitiveSameOrigin();
   void testRetrieveCookie();
   void testSupportsPersistentConnection();
   void testGetMetalinKHttpEntries();
@@ -545,6 +549,58 @@ void HttpResponseTest::testProcessRedirectRejectsHttpsDowngrade()
   catch (DlAbortEx& e) {
     CPPUNIT_ASSERT_EQUAL(error_code::HTTP_PROTOCOL_ERROR, e.getErrorCode());
   }
+}
+
+void HttpResponseTest::testProcessRedirectRejectsSensitiveCrossOrigin()
+{
+  HttpResponse httpResponse;
+  httpResponse.setHttpHeader(make_unique<HttpHeader>());
+
+  AuthConfigFactory authConfigFactory;
+  Option option;
+  auto httpRequest = make_unique<HttpRequest>();
+  auto request = std::make_shared<Request>();
+  request->setUri("https://secure.example/download.bin");
+  httpRequest->setRequest(request);
+  httpRequest->setAuthConfigFactory(&authConfigFactory);
+  httpRequest->setOption(&option);
+  httpRequest->addHeader("Authorization: Bearer redacted");
+  (void)httpRequest->createRequest();
+  httpResponse.setHttpRequest(std::move(httpRequest));
+  httpResponse.getHttpHeader()->put(HttpHeader::LOCATION,
+                                    "https://other.example/download.bin");
+
+  try {
+    httpResponse.processRedirect();
+    CPPUNIT_FAIL("DlAbortEx exception must be thrown.");
+  }
+  catch (DlAbortEx& e) {
+    CPPUNIT_ASSERT_EQUAL(error_code::HTTP_PROTOCOL_ERROR, e.getErrorCode());
+  }
+}
+
+void HttpResponseTest::testProcessRedirectAllowsSensitiveSameOrigin()
+{
+  HttpResponse httpResponse;
+  httpResponse.setHttpHeader(make_unique<HttpHeader>());
+
+  AuthConfigFactory authConfigFactory;
+  Option option;
+  auto httpRequest = make_unique<HttpRequest>();
+  auto request = std::make_shared<Request>();
+  request->setUri("https://secure.example/download.bin");
+  httpRequest->setRequest(request);
+  httpRequest->setAuthConfigFactory(&authConfigFactory);
+  httpRequest->setOption(&option);
+  httpRequest->addHeader("Cookie: redacted");
+  (void)httpRequest->createRequest();
+  httpResponse.setHttpRequest(std::move(httpRequest));
+  httpResponse.getHttpHeader()->put(HttpHeader::LOCATION,
+                                    "https://secure.example/mirror.bin");
+
+  httpResponse.processRedirect();
+  CPPUNIT_ASSERT_EQUAL(std::string("https://secure.example/mirror.bin"),
+                       request->getCurrentUri());
 }
 
 void HttpResponseTest::testRetrieveCookie()

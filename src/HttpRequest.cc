@@ -68,7 +68,8 @@ HttpRequest::HttpRequest()
       acceptMetalink_(false),
       noCache_(true),
       acceptGzip_(false),
-      noWantDigest_(false)
+      noWantDigest_(false),
+      sensitiveHeaderUsed_(false)
 {
 }
 
@@ -139,11 +140,26 @@ std::string getHostText(const std::string& host, uint16_t port)
   }
   return hosttext;
 }
+
+bool isSensitiveHeader(const std::string& header)
+{
+  const auto separator = header.find(':');
+  if (separator == std::string::npos) {
+    return false;
+  }
+
+  const auto name = util::toLower(util::strip(header.substr(0, separator)));
+  return name == "cookie" || name == "authorization" ||
+         name == "proxy-authorization" ||
+         name.find("token") != std::string::npos ||
+         name.find("api-key") != std::string::npos || name == "apikey";
+}
 } // namespace
 
 std::string HttpRequest::createRequest()
 {
   authConfig_ = authConfigFactory_->createAuthConfig(request_, option_);
+  sensitiveHeaderUsed_ = false;
   auto requestLine = request_->getMethod();
   requestLine += ' ';
   if (proxyRequest_) {
@@ -220,8 +236,10 @@ std::string HttpRequest::createRequest()
   }
   if (proxyRequest_ && !proxyRequest_->getUsername().empty()) {
     builtinHds.push_back(getProxyAuthString());
+    sensitiveHeaderUsed_ = true;
   }
   if (authConfig_) {
+    sensitiveHeaderUsed_ = true;
     auto authText = authConfig_->getAuthText();
     std::string val = "Basic ";
     val += base64::encode(std::begin(authText), std::end(authText));
@@ -241,6 +259,7 @@ std::string HttpRequest::createRequest()
       cookiesValue += ';';
     }
     if (!cookiesValue.empty()) {
+      sensitiveHeaderUsed_ = true;
       builtinHds.emplace_back("Cookie:", cookiesValue);
     }
   }
@@ -279,6 +298,9 @@ std::string HttpRequest::createRequest()
   }
   // append additional headers given by user.
   for (const auto& hd : headers_) {
+    if (isSensitiveHeader(hd)) {
+      sensitiveHeaderUsed_ = true;
+    }
     requestLine += hd;
     requestLine += "\r\n";
   }
