@@ -183,6 +183,10 @@ const char* strSupportedFeature(int feature)
 #endif // !HAVE_LIBSSH2
     break;
 
+  case (FEATURE_DOWNKYI_SECURE_REDIRECT):
+    return "downkyi-secure-redirect-v1";
+    break;
+
   default:
     return nullptr;
   }
