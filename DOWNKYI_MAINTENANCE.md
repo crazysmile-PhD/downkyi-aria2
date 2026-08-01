@@ -8,8 +8,12 @@ not a general aria2 distribution.
 - Upstream repository: `https://github.com/aria2/aria2`
 - Upstream tag: `release-1.37.0`
 - Upstream commit: `02f2d0d8472b3c38c29b4dba8c75ebd5fdd2899a`
-- DownKyi repository: `https://github.com/crazysmile-PhD/aria2`
-- DownKyi branch: `downkyi-secure-redirect-1.37.0`
+- DownKyi repository: `https://github.com/crazysmile-PhD/downkyi-aria2`
+- DownKyi branch: `downkyi-secure-redirect-v1`
+
+The original `crazysmile-PhD/aria2` fork remains a read-only migration fallback
+until all six binaries and the DownKyi release gate pass. It is not the
+canonical source for new builds.
 
 ## Security contract
 
