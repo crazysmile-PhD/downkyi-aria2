@@ -184,7 +184,7 @@ const char* strSupportedFeature(int feature)
     break;
 
   case (FEATURE_DOWNKYI_SECURE_REDIRECT):
-    return "downkyi-secure-redirect-v1";
+    return "downkyi-secure-redirect-v2";
     break;
 
   default:

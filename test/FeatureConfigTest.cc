@@ -52,7 +52,7 @@ void FeatureConfigTest::testStrSupportedFeature()
 #endif // !HAVE_LIBSSH2
 
   CPPUNIT_ASSERT_EQUAL(
-      std::string("downkyi-secure-redirect-v1"),
+      std::string("downkyi-secure-redirect-v2"),
       std::string(strSupportedFeature(FEATURE_DOWNKYI_SECURE_REDIRECT)));
 }
 
@@ -94,7 +94,7 @@ void FeatureConfigTest::testFeatureSummary()
       "SFTP",
 #endif // HAVE_LIBSSH2
 
-      "downkyi-secure-redirect-v1",
+      "downkyi-secure-redirect-v2",
   };
 
   std::string featuresString =

@@ -547,7 +547,8 @@ void HttpResponseTest::testProcessRedirectRejectsHttpsDowngrade()
     CPPUNIT_FAIL("DlAbortEx exception must be thrown.");
   }
   catch (DlAbortEx& e) {
-    CPPUNIT_ASSERT_EQUAL(error_code::HTTP_PROTOCOL_ERROR, e.getErrorCode());
+    CPPUNIT_ASSERT_EQUAL(error_code::DOWNKYI_HTTPS_REDIRECT_DOWNGRADE,
+                         e.getErrorCode());
   }
 }
 
@@ -575,7 +576,9 @@ void HttpResponseTest::testProcessRedirectRejectsSensitiveCrossOrigin()
     CPPUNIT_FAIL("DlAbortEx exception must be thrown.");
   }
   catch (DlAbortEx& e) {
-    CPPUNIT_ASSERT_EQUAL(error_code::HTTP_PROTOCOL_ERROR, e.getErrorCode());
+    CPPUNIT_ASSERT_EQUAL(
+        error_code::DOWNKYI_SENSITIVE_CROSS_ORIGIN_REDIRECT,
+        e.getErrorCode());
   }
 }
 

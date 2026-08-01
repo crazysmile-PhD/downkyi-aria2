@@ -9,7 +9,7 @@ not a general aria2 distribution.
 - Upstream tag: `release-1.37.0`
 - Upstream commit: `02f2d0d8472b3c38c29b4dba8c75ebd5fdd2899a`
 - DownKyi repository: `https://github.com/crazysmile-PhD/downkyi-aria2`
-- DownKyi branch: `downkyi-secure-redirect-v1`
+- DownKyi branch: `downkyi-secure-redirect-v2`
 
 The original `crazysmile-PhD/aria2` fork remains a read-only migration fallback
 until all six binaries and the DownKyi release gate pass. It is not the
@@ -22,8 +22,11 @@ canonical source for new builds.
   request.
 - Reject a cross-origin HTTPS redirect when the actual request emitted a
   Cookie, Authorization, Proxy-Authorization, token, or API-key header.
-- Expose `downkyi-secure-redirect-v1` through
+- Expose `downkyi-secure-redirect-v2` through
   `aria2.getVersion().enabledFeatures`.
+- Return dedicated RPC error code `33` for an HTTPS scheme downgrade and `34`
+  for a sensitive-header cross-origin redirect. These codes remain stable even
+  when aria2 later replaces the human-readable message while exhausting URIs.
 - Keep TLS certificate verification enabled. This branch does not add an HTTP
   fallback or an accept-any-certificate callback.
 
@@ -69,15 +72,15 @@ Generate the patch from committed source history, never by editing patch hunks:
 ```bash
 git diff --binary \
   02f2d0d8472b3c38c29b4dba8c75ebd5fdd2899a..<downkyi-source-commit> \
-  --output=downkyi-secure-redirect-v1.patch
+  --output=downkyi-secure-redirect-v2.patch
 ```
 
 Validate both the check and application against a clean checkout of the
 upstream commit:
 
 ```bash
-git apply --check downkyi-secure-redirect-v1.patch
-git apply downkyi-secure-redirect-v1.patch
+git apply --check downkyi-secure-redirect-v2.patch
+git apply downkyi-secure-redirect-v2.patch
 ```
 
 Record the source commit and patch SHA-256 in the build repository. Record each

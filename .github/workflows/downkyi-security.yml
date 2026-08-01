@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - downkyi-secure-redirect-v1
+      - downkyi-secure-redirect-v2
   pull_request:
 
 permissions:

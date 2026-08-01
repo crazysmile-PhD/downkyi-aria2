@@ -170,7 +170,7 @@ void HttpResponse::processRedirect()
 
   if (originalProtocol == "https" && req->getProtocol() != "https") {
     throw DL_ABORT_EX2("HTTPS redirect downgrade rejected by DownKyi policy.",
-                       error_code::HTTP_PROTOCOL_ERROR);
+                       error_code::DOWNKYI_HTTPS_REDIRECT_DOWNGRADE);
   }
 
   const auto originChanged =
@@ -180,7 +180,7 @@ void HttpResponse::processRedirect()
   if (originChanged && httpRequest_->sensitiveHeaderUsed()) {
     throw DL_ABORT_EX2(
         "Cross-origin redirect with sensitive headers rejected by DownKyi policy.",
-        error_code::HTTP_PROTOCOL_ERROR);
+        error_code::DOWNKYI_SENSITIVE_CROSS_ORIGIN_REDIRECT);
   }
 
   A2_LOG_NOTICE(fmt(MSG_REDIRECT, cuid_,
