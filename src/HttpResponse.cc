@@ -159,10 +159,16 @@ bool HttpResponse::isRedirect() const
 void HttpResponse::processRedirect()
 {
   const auto& req = httpRequest_->getRequest();
+  const auto originalProtocol = req->getProtocol();
   if (!req->redirectUri(util::percentEncodeMini(getRedirectURI()))) {
     throw DL_RETRY_EX(fmt(
         "CUID#%" PRId64 " - Redirect to %s failed. It may not be a valid URI.",
         cuid_, req->getCurrentUri().c_str()));
+  }
+
+  if (originalProtocol == "https" && req->getProtocol() != "https") {
+    throw DL_ABORT_EX2("HTTPS redirect downgrade rejected by DownKyi policy.",
+                       error_code::HTTP_PROTOCOL_ERROR);
   }
 
   A2_LOG_NOTICE(fmt(MSG_REDIRECT, cuid_,

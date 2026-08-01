@@ -14,6 +14,8 @@
 #include "Exception.h"
 #include "A2STR.h"
 #include "DlRetryEx.h"
+#include "DlAbortEx.h"
+#include "error_code.h"
 #include "CookieStorage.h"
 #include "AuthConfigFactory.h"
 #include "AuthConfig.h"
@@ -50,6 +52,7 @@ class HttpResponseTest : public CppUnit::TestFixture {
   CPPUNIT_TEST(testValidateResponse_chunked);
   CPPUNIT_TEST(testValidateResponse_withIfModifiedSince);
   CPPUNIT_TEST(testProcessRedirect);
+  CPPUNIT_TEST(testProcessRedirectRejectsHttpsDowngrade);
   CPPUNIT_TEST(testRetrieveCookie);
   CPPUNIT_TEST(testSupportsPersistentConnection);
   CPPUNIT_TEST(testGetMetalinKHttpEntries);
@@ -82,6 +85,7 @@ public:
   void testValidateResponse_chunked();
   void testValidateResponse_withIfModifiedSince();
   void testProcessRedirect();
+  void testProcessRedirectRejectsHttpsDowngrade();
   void testRetrieveCookie();
   void testSupportsPersistentConnection();
   void testGetMetalinKHttpEntries();
@@ -518,6 +522,28 @@ void HttpResponseTest::testProcessRedirect()
   }
   catch (...) {
     CPPUNIT_FAIL("DlRetryEx exception must be thrown.");
+  }
+}
+
+void HttpResponseTest::testProcessRedirectRejectsHttpsDowngrade()
+{
+  HttpResponse httpResponse;
+  httpResponse.setHttpHeader(make_unique<HttpHeader>());
+
+  auto httpRequest = make_unique<HttpRequest>();
+  auto request = std::make_shared<Request>();
+  request->setUri("https://secure.example/download.bin");
+  httpRequest->setRequest(request);
+  httpResponse.setHttpRequest(std::move(httpRequest));
+  httpResponse.getHttpHeader()->put(HttpHeader::LOCATION,
+                                    "http://insecure.example/download.bin");
+
+  try {
+    httpResponse.processRedirect();
+    CPPUNIT_FAIL("DlAbortEx exception must be thrown.");
+  }
+  catch (DlAbortEx& e) {
+    CPPUNIT_ASSERT_EQUAL(error_code::HTTP_PROTOCOL_ERROR, e.getErrorCode());
   }
 }
 
