@@ -1,0 +1,46 @@
+name: DownKyi security source gate
+
+on:
+  push:
+    branches:
+      - downkyi-secure-redirect-1.37.0
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  source-tests:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            autoconf \
+            automake \
+            autopoint \
+            autotools-dev \
+            libc-ares-dev \
+            libcppunit-dev \
+            libgnutls28-dev \
+            libssh2-1-dev \
+            libsqlite3-dev \
+            libssl-dev \
+            libtool \
+            pkg-config \
+            zlib1g-dev
+
+      - name: Configure
+        run: |
+          autoreconf -i
+          ./configure --without-gnutls --with-openssl
+
+      - name: Build and test
+        run: make -j"$(nproc)" check
+
+      - name: Verify patch hygiene
+        run: git diff --check
